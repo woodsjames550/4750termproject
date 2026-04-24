@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community App</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <style>
+    /* RESET & TOKENS */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #0d0d10;
+      --surface:  #17171c;
+      --surface2: #1f1f26;
+      --border:   #2c2c36;
+      --accent:   #f0c040;
+      --accent2:  #5bc4e8;
+      --text:     #e8e6df;
+      --muted:    #7a7880;
+      --success:  #50e090;
+      --danger:   #e85050;
+      --radius:   10px;
+      --sidebar:  220px;
+    }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    #sidebar {
+      width: var(--sidebar);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 2rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 0.4rem;
+    }
+    .logo-mark {
+      font-size: 1.3rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .logo-text {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    nav { display: flex; flex-direction: column; gap: 2px; }
+    nav a {
+      display: block;
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    nav a:hover { background: var(--border); color: var(--text); }
+    nav a.active { background: #221f0e; color: var(--accent); }
+
+    /* MAIN */
+    #main {
+      flex: 1;
+      padding: 2.5rem 2rem;
+      max-width: 820px;
+    }
+
+    /* PAGES */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    h1.page-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.9rem;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+    p.page-sub {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 1.75rem;
+    }
+    h2.section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.03em;
+      margin: 2rem 0 0.75rem;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    /* FORM */
+    .form { display: flex; flex-direction: column; gap: 0.9rem; }
+    .field { display: flex; flex-direction: column; gap: 0.3rem; }
+    .row2  { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+    input, select, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.7rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    select option { background: var(--surface2); }
+    textarea { resize: vertical; min-height: 70px; }
+
+    /* BUTTONS */
+    button {
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.55rem 1.25rem;
+      transition: opacity 0.15s, transform 0.1s;
+      align-self: flex-start;
+    }
+    button:hover  { opacity: 0.86; }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary   { background: var(--accent); color: #0d0d10; }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+
+    /* LIST / ROWS */
+    .list { display: flex; flex-direction: column; gap: 0.55rem; }
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .name { font-weight: 500; font-size: 0.9rem; }
+    .ts   { font-size: 0.78rem; color: var(--muted); }
+    .note { font-size: 0.78rem; color: var(--muted); font-style: italic; width: 100%; }
+    .empty { color: var(--muted); font-size: 0.85rem; padding: 0.4rem 0; }
+
+    /* TAG / BADGE */
+    .tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+      background: var(--border);
+      color: var(--muted);
+    }
+    .tag.pending  { background: #26200c; color: var(--accent); }
+    .tag.approved { background: #0c261a; color: var(--success); }
+    .tag.returned { background: var(--border); color: var(--muted); }
+
+    /* FEEDBACK MSGS */
+    .msg { font-size: 0.8rem; margin-top: 0.25rem; }
+    .msg.ok  { color: var(--success); }
+    .msg.err { color: var(--danger); }
+
+    /* POSTS */
+    .post-card { display: flex; flex-direction: column; gap: 0.45rem; }
+    .post-meta { display: flex; justify-content: space-between; align-items: center; }
+    .post-body { font-size: 0.9rem; line-height: 1.55; }
+    .post-likes { font-size: 0.75rem; color: var(--muted); }
+
+    /* EVENTS */
+    .event-block { margin-bottom: 0.7rem; }
+    .event-name  { font-size: 0.85rem; font-weight: 600; color: var(--accent); margin-bottom: 0.4rem; }
+    .tag-list    { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+    /* MOBILE */
+    @media (max-width: 640px) {
+      body { flex-direction: column; }
+      #sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 1rem;
+        gap: 0.5rem;
+      }
+      nav { flex-direction: row; flex-wrap: wrap; }
+      #main { padding: 1.25rem 1rem; }
+      .row2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!--SIDEBAR -->
+<aside id="sidebar">
+  <div class="logo">
+    <span class="logo-mark">◈</span>
+    <span class="logo-text">Community</span>
+  </div>
+  <nav>
+    <a onclick="showPage('checkins')"  class="active" id="nav-checkins">Check-in</a>
+    <a onclick="showPage('posts')"     id="nav-posts">Posts</a>
+    <a onclick="showPage('daycare')"   id="nav-daycare">Daycare</a>
+    <a onclick="showPage('rentals')"   id="nav-rentals">Rentals</a>
+    <a onclick="showPage('events')"    id="nav-events">Events</a>
+    <a onclick="showPage('members')"   id="nav-members">Members</a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+
+  <!-- CHECK-IN -->
+  <section class="page active" id="page-checkins">
+    <h1 class="page-title">Check-in</h1>
+    <p class="page-sub">Log a member arrival.</p>
+    <div class="card form">
+      <div class="field">
+        <label>Member</label>
+        <select id="ci-member"><option value="">— select —</option></select>
+      </div>
+      <button class="btn-primary" onclick="doCheckin()">Check In</button>
+      <p class="msg" id="ci-msg"></p>
+    </div>
+    <h2 class="section-title">Recent Check-ins</h2>
+    <div class="list" id="ci-list"><p class="empty">Loading…</p></div>
+  </section>
+
+  <!-- POSTS -->
+  <section class="page" id="page-posts">
+    <h1 class="page-title">Posts</h1>
+    <p class="page-sub">Share updates with the community.</p>
+    <div class="card form">
+      <div class="field">
+        <label>Author</label>
+        <select id="po-author"><option value="">— select member —</option></select>
+      </div>
+      <div class="field">
+        <label>Content</label>
+        <textarea id="po-content" placeholder="What's on your mind?"></textarea>
+      </div>
+      <button class="btn-primary" onclick="doPost()">Post</button>
+      <p class="msg" id="po-msg"></p>
+    </div>
+    <h2 class="section-title">Feed</h2>
+    <div class="list" id="po-list"><p class="empty">Loading…</p></div>
+  </section>
+
+  <!-- DAYCARE -->
+  <section class="page" id="page-daycare">
+    <h1 class="page-title">Daycare Bookings</h1>
+    <p class="page-sub">Book a spot for your child.</p>
+    <div class="card form">
+      <div class="row2">
+        <div class="field">
+          <label>Parent *</label>
+          <select id="dc-parent" onchange="loadChildren(this.value)">
+            <option value="">— select —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Child</label>
+          <select id="dc-child-existing" style="display:none"></select>
+          <div id="dc-child-new" style="display:flex;gap:0.5rem;">
+            <input id="dc-child-name" placeholder="Child name" />
+            <input id="dc-child-age"  placeholder="Age" style="width:70px;" />
+          </div>
+          <label style="flex-direction:row;gap:0.4rem;align-items:center;margin-top:0.4rem;">
+            <input type="checkbox" id="dc-existing" onchange="toggleExistingChild(this.checked)" style="width:auto;" />
+            Use existing child record
+          </label>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Date *</label>
+          <input type="date" id="dc-date" />
+        </div>
+        <div class="field">
+          <label>Start Time *</label>
+          <input type="time" id="dc-time" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Duration *</label>
+        <select id="dc-duration">
+          <option value="">— select —</option>
+          <option>1 hour</option><option>2 hours</option>
+          <option>3 hours</option><option>4 hours</option><option>Full day</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Special Notes</label>
+        <textarea id="dc-notes" placeholder="Allergies, nap schedule…"></textarea>
+      </div>
+      <button class="btn-primary" onclick="doDaycare()">Book Spot</button>
+      <p class="msg" id="dc-msg"></p>
+    </div>
+    <h2 class="section-title">Upcoming Bookings</h2>
+    <div class="list" id="dc-list"><p class="empty">Loading…</p></div>
+  </section>
+
+  <!-- RENTALS -->
+  <section class="page" id="page-rentals">
+    <h1 class="page-title">Rentals</h1>
+    <p class="page-sub">Request equipment from the community.</p>
+    <div class="card form">
+      <div class="row2">
+        <div class="field">
+          <label>Item *</label>
+          <select id="re-item"><option value="">— select —</option></select>
+        </div>
+        <div class="field">
+          <label>Member (optional)</label>
+          <select id="re-member"><option value="">— anonymous —</option></select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="doRental()">Request Rental</button>
+      <p class="msg" id="re-msg"></p>
+    </div>
+    <h2 class="section-title">All Rentals</h2>
+    <div class="list" id="re-list"><p class="empty">Loading…</p></div>
+  </section>
+
+  <!-- EVENTS  -->
+  <section class="page" id="page-events">
+    <h1 class="page-title">Events &amp; RSVPs</h1>
+    <p class="page-sub">Sign up for community events.</p>
+    <div class="card form">
+      <div class="row2">
+        <div class="field">
+          <label>Event *</label>
+          <select id="ev-event"><option value="">— select —</option></select>
+        </div>
+        <div class="field">
+          <label>Member *</label>
+          <select id="ev-member"><option value="">— select —</option></select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="doRsvp()">RSVP</button>
+      <p class="msg" id="ev-msg"></p>
+    </div>
+    <h2 class="section-title">RSVPs by Event</h2>
+    <div class="list" id="ev-list"><p class="empty">Loading…</p></div>
+  </section>
+
+  <!-- MEMBERS -->
+  <section class="page" id="page-members">
+    <h1 class="page-title">Members</h1>
+    <p class="page-sub">The central member registry. All other records link here.</p>
+    <div class="card form">
+      <div class="row2">
+        <div class="field">
+          <label>Name *</label>
+          <input id="me-name" placeholder="Full name" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input id="me-email" type="email" placeholder="email@example.com" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Phone</label>
+        <input id="me-phone" placeholder="(555) 000-0000" />
+      </div>
+      <button class="btn-primary" onclick="doAddMember()">Add Member</button>
+      <p class="msg" id="me-msg"></p>
+    </div>
+    <h2 class="section-title">All Members</h2>
+    <div class="list" id="me-list"><p class="empty">Loading…</p></div>
+  </section>
+
+</main>
+
+<script>
+  /* 
+     CONFIG — replace these two values with yours
+   */
+  const SUPABASE_URL  = 'https://gqjptldrbtxstwkxdojd.supabase.co/rest/v1/'
+  const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxanB0bGRyYnR4c3R3a3hkb2pkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwNjc1NjUsImV4cCI6MjA5MjY0MzU2NX0.4MEH_uVaOI_4RAym1RBT9QU_InQQzU7KYNJNwh6doqU'
+
+  /* init */
+  const { createClient } = supabase
+  const db = createClient(SUPABASE_URL, SUPABASE_ANON)
+
+  /* 
+     NAVIGATION
+  */
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))
+    document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'))
+    document.getElementById('page-' + name).classList.add('active')
+    document.getElementById('nav-' + name).classList.add('active')
+  }
+
+  /* 
+     HELPERS
+  */
+  function setMsg(id, text, ok) {
+    const el = document.getElementById(id)
+    el.textContent = text
+    el.className = 'msg ' + (ok ? 'ok' : 'err')
+  }
+
+  function fillSelect(selectId, rows, valKey, labelFn) {
+    const sel = document.getElementById(selectId)
+    const current = sel.value
+    // keep first placeholder option
+    while (sel.options.length > 1) sel.remove(1)
+    rows.forEach(r => {
+      const o = new Option(labelFn(r), r[valKey])
+      sel.add(o)
+    })
+    if (current) sel.value = current
+  }
+
+  function fmt(iso) {
+    return new Date(iso).toLocaleString()
+  }
+
+  /* 
+     LOAD HELPERS (shared data)
+ */
+  let members = [], events = [], items = []
+
+  async function loadMembers() {
+    const { data } = await db.from('members').select('*').order('name')
+    members = data || []
+    const selectors = ['ci-member','po-author','dc-parent','re-member','ev-member']
+    selectors.forEach(id => fillSelect(id, members, 'id', m => m.name))
+    renderMembers()
+  }
+
+  async function loadEvents() {
+    const { data } = await db.from('events').select('*').order('event_date')
+    events = data || []
+    fillSelect('ev-event', events, 'id', e => e.name + (e.event_date ? ` (${e.event_date})` : ''))
+  }
+
+  async function loadItems() {
+    const { data } = await db.from('items').select('*').order('name')
+    items = data || []
+    fillSelect('re-item', items, 'id', i => i.name)
+  }
+
+  async function loadChildren(parentId) {
+    if (!parentId) return
+    const { data } = await db.from('children').select('*').eq('parent_id', parentId).order('name')
+    const sel = document.getElementById('dc-child-existing')
+    while (sel.options.length > 1) sel.remove(1)
+    ;(data || []).forEach(c => sel.add(new Option(`${c.name} (age ${c.age})`, c.id)))
+  }
+
+  function toggleExistingChild(checked) {
+    document.getElementById('dc-child-existing').style.display = checked ? 'block' : 'none'
+    document.getElementById('dc-child-new').style.display      = checked ? 'none'  : 'flex'
+  }
+
+  /*
+     CHECK-IN
+ */
+  async function loadCheckins() {
+    const { data, error } = await db.from('v_checkins').select('*').limit(50)
+    const list = document.getElementById('ci-list')
+    if (error) { list.innerHTML = `<p class="empty">${error.message}</p>`; return }
+    if (!data.length) { list.innerHTML = '<p class="empty">No check-ins yet.</p>'; return }
+    list.innerHTML = data.map(c => `
+      <div class="card list-row">
+        <span class="name">${c.member_name}</span>
+        <span class="ts">${fmt(c.checked_in_at)}</span>
+      </div>`).join('')
+  }
+
+  async function doCheckin() {
+    const memberId = document.getElementById('ci-member').value
+    if (!memberId) return setMsg('ci-msg', 'Select a member first.', false)
+    const { error } = await db.from('checkins').insert({ member_id: +memberId })
+    if (error) return setMsg('ci-msg', error.message, false)
+    setMsg('ci-msg', 'Checked in!', true)
+    document.getElementById('ci-member').value = ''
+    loadCheckins()
+  }
+
+  /* 
+     POSTS
+  */
+  async function loadPosts() {
+    const { data, error } = await db.from('v_posts').select('*').limit(50)
+    const list = document.getElementById('po-list')
+    if (error) { list.innerHTML = `<p class="empty">${error.message}</p>`; return }
+    if (!data.length) { list.innerHTML = '<p class="empty">No posts yet.</p>'; return }
+    list.innerHTML = data.map(p => `
+      <div class="card post-card">
+        <div class="post-meta">
+          <span class="name">${p.author}</span>
+          <span class="ts">${new Date(p.created_at).toLocaleDateString()}</span>
+        </div>
+        <p class="post-body">${p.content}</p>
+        <span class="post-likes">♥ ${p.likes}</span>
+      </div>`).join('')
+  }
+
+  async function doPost() {
+    const authorId = document.getElementById('po-author').value
+    const content  = document.getElementById('po-content').value.trim()
+    if (!authorId || !content) return setMsg('po-msg', 'Select a member and write something.', false)
+    const { error } = await db.from('posts').insert({ author_id: +authorId, content })
+    if (error) return setMsg('po-msg', error.message, false)
+    setMsg('po-msg', 'Post created!', true)
+    document.getElementById('po-content').value = ''
+    loadPosts()
+  }
+
+  /*
+     DAYCARE
+ */
+  async function loadDaycare() {
+    const { data, error } = await db.from('v_daycare_bookings').select('*').limit(50)
+    const list = document.getElementById('dc-list')
+    if (error) { list.innerHTML = `<p class="empty">${error.message}</p>`; return }
+    if (!data.length) { list.innerHTML = '<p class="empty">No bookings yet.</p>'; return }
+    list.innerHTML = data.map(b => `
+      <div class="card">
+        <div class="list-row">
+          <div>
+            <span class="name">${b.child_name}</span>
+            <span class="ts"> — parent: ${b.parent_name}</span>
+          </div>
+          <span class="ts">${b.booking_date} @ ${b.start_time} · ${b.duration}</span>
+        </div>
+        ${b.special_notes ? `<p class="note">${b.special_notes}</p>` : ''}
+      </div>`).join('')
+  }
+
+  async function doDaycare() {
+    const parentId   = document.getElementById('dc-parent').value
+    const bookDate   = document.getElementById('dc-date').value
+    const startTime  = document.getElementById('dc-time').value
+    const duration   = document.getElementById('dc-duration').value
+    const useExist   = document.getElementById('dc-existing').checked
+    const notes      = document.getElementById('dc-notes').value.trim()
+
+    if (!parentId || !bookDate || !startTime || !duration)
+      return setMsg('dc-msg', 'Fill in all required fields.', false)
+
+    let childId
+    if (useExist) {
+      childId = document.getElementById('dc-child-existing').value
+      if (!childId) return setMsg('dc-msg', 'Select a child.', false)
+    } else {
+      const childName = document.getElementById('dc-child-name').value.trim()
+      const childAge  = document.getElementById('dc-child-age').value.trim()
+      if (!childName || !childAge) return setMsg('dc-msg', 'Enter child name and age.', false)
+      const { data: child, error: ce } = await db
+        .from('children')
+        .insert({ parent_id: +parentId, name: childName, age: childAge })
+        .select().single()
+      if (ce) return setMsg('dc-msg', ce.message, false)
+      childId = child.id
+    }
+
+    const { error } = await db.from('daycare_bookings').insert({
+      child_id: +childId,
+      booking_date: bookDate,
+      start_time: startTime,
+      duration,
+      special_notes: notes || null
+    })
+    if (error) return setMsg('dc-msg', error.message, false)
+    setMsg('dc-msg', 'Booking created!', true)
+    loadDaycare()
+  }
+
+  /*
+     RENTALS
+  */
+  async function loadRentals() {
+    const { data, error } = await db.from('v_rentals').select('*').limit(50)
+    const list = document.getElementById('re-list')
+    if (error) { list.innerHTML = `<p class="empty">${error.message}</p>`; return }
+    if (!data.length) { list.innerHTML = '<p class="empty">No rentals yet.</p>'; return }
+    list.innerHTML = data.map(r => `
+      <div class="card list-row">
+        <span class="name">${r.item_name}</span>
+        <span class="ts">${r.member_name ?? 'Anonymous'}</span>
+        <span class="tag ${r.status}">${r.status}</span>
+      </div>`).join('')
+  }
+
+  async function doRental() {
+    const itemId   = document.getElementById('re-item').value
+    const memberId = document.getElementById('re-member').value
+    if (!itemId) return setMsg('re-msg', 'Select an item.', false)
+    const { error } = await db.from('rentals').insert({
+      item_id: +itemId,
+      member_id: memberId ? +memberId : null,
+      status: 'pending'
+    })
+    if (error) return setMsg('re-msg', error.message, false)
+    setMsg('re-msg', 'Rental request submitted!', true)
+    loadRentals()
+  }
+
+  /* 
+     EVENTS / RSVPs
+  */
+  async function loadRsvps() {
+    const { data, error } = await db.from('v_rsvps').select('*').limit(50)
+    const list = document.getElementById('ev-list')
+    if (error) { list.innerHTML = `<p class="empty">${error.message}</p>`; return }
+    if (!data.length) { list.innerHTML = '<p class="empty">No RSVPs yet.</p>'; return }
+
+    // group by event name
+    const groups = {}
+    data.forEach(r => {
+      if (!groups[r.event_name]) groups[r.event_name] = []
+      groups[r.event_name].push(r.member_name)
+    })
+    list.innerHTML = Object.entries(groups).map(([name, members]) => `
+      <div class="card event-block">
+        <p class="event-name">${name}</p>
+        <div class="tag-list">
+          ${members.map(m => `<span class="tag">${m}</span>`).join('')}
+        </div>
+      </div>`).join('')
+  }
+
+  async function doRsvp() {
+    const eventId  = document.getElementById('ev-event').value
+    const memberId = document.getElementById('ev-member').value
+    if (!eventId || !memberId) return setMsg('ev-msg', 'Select an event and a member.', false)
+    const { error } = await db.from('rsvps').insert({ event_id: +eventId, member_id: +memberId })
+    if (error) {
+      const msg = error.code === '23505' ? 'Already RSVPd to this event.' : error.message
+      return setMsg('ev-msg', msg, false)
+    }
+    setMsg('ev-msg', 'RSVP confirmed!', true)
+    loadRsvps()
+  }
+
+  /*
+     MEMBERS
+  */
+  function renderMembers() {
+    const list = document.getElementById('me-list')
+    if (!members.length) { list.innerHTML = '<p class="empty">No members yet.</p>'; return }
+    list.innerHTML = members.map(m => `
+      <div class="card list-row">
+        <div>
+          <span class="name">${m.name}</span>
+          ${m.email ? `<span class="ts"> · ${m.email}</span>` : ''}
+        </div>
+        ${m.phone ? `<span class="ts">${m.phone}</span>` : ''}
+      </div>`).join('')
+  }
+
+  async function doAddMember() {
+    const name  = document.getElementById('me-name').value.trim()
+    const email = document.getElementById('me-email').value.trim()
+    const phone = document.getElementById('me-phone').value.trim()
+    if (!name) return setMsg('me-msg', 'Name is required.', false)
+    const { error } = await db.from('members').insert({
+      name,
+      email: email || null,
+      phone: phone || null
+    })
+    if (error) return setMsg('me-msg', error.message, false)
+    setMsg('me-msg', 'Member added!', true)
+    document.getElementById('me-name').value  = ''
+    document.getElementById('me-email').value = ''
+    document.getElementById('me-phone').value = ''
+    loadMembers()
+  }
+
+  /*
+     REALTIME — live updates for all tables
+  */
+  db.channel('all-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'checkins' },       () => loadCheckins())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' },          () => loadPosts())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'daycare_bookings'},() => loadDaycare())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'rentals' },        () => loadRentals())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'rsvps' },          () => loadRsvps())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'members' },        () => loadMembers())
+    .subscribe()
+
+  /* 
+     BOOT — load everything on page start
+ */
+  ;(async () => {
+    await Promise.all([loadMembers(), loadEvents(), loadItems()])
+    await Promise.all([loadCheckins(), loadPosts(), loadDaycare(), loadRentals(), loadRsvps()])
+  })()
+</script>
+</body>
+</html>
