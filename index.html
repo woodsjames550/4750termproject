@@ -7,7 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
   <style>
-    /* RESET & TOKENS */
+    /*Reset and tokens*/
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       --bg:       #0d0d10;
@@ -34,7 +34,7 @@
       display: flex;
     }
 
-    /* SIDEBAR */
+    /*Sidebar*/
     #sidebar {
       width: var(--sidebar);
       flex-shrink: 0;
@@ -80,14 +80,14 @@
     nav a:hover { background: var(--border); color: var(--text); }
     nav a.active { background: #221f0e; color: var(--accent); }
 
-    /* MAIN */
+    /*Main*/
     #main {
       flex: 1;
       padding: 2.5rem 2rem;
       max-width: 820px;
     }
 
-    /* PAGES */
+    /*Pages*/
     .page { display: none; }
     .page.active { display: block; }
 
@@ -110,7 +110,7 @@
       margin: 2rem 0 0.75rem;
     }
 
-    /* CARD */
+    /*Card*/
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -118,7 +118,7 @@
       padding: 1.25rem;
     }
 
-    /* FORM */
+    /*Form*/
     .form { display: flex; flex-direction: column; gap: 0.9rem; }
     .field { display: flex; flex-direction: column; gap: 0.3rem; }
     .row2  { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -145,7 +145,7 @@
     select option { background: var(--surface2); }
     textarea { resize: vertical; min-height: 70px; }
 
-    /* BUTTONS */
+    /*Buttons*/
     button {
       cursor: pointer;
       font-family: 'DM Sans', sans-serif;
@@ -163,7 +163,7 @@
     .btn-primary   { background: var(--accent); color: #0d0d10; }
     .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
 
-    /* LIST / ROWS */
+    /*List rows*/
     .list { display: flex; flex-direction: column; gap: 0.55rem; }
     .list-row {
       display: flex;
@@ -177,7 +177,7 @@
     .note { font-size: 0.78rem; color: var(--muted); font-style: italic; width: 100%; }
     .empty { color: var(--muted); font-size: 0.85rem; padding: 0.4rem 0; }
 
-    /* TAG / BADGE */
+    /*Badge*/
     .tag {
       display: inline-block;
       font-size: 0.68rem;
@@ -193,23 +193,23 @@
     .tag.approved { background: #0c261a; color: var(--success); }
     .tag.returned { background: var(--border); color: var(--muted); }
 
-    /* FEEDBACK MSGS */
+    /*Feedback*/
     .msg { font-size: 0.8rem; margin-top: 0.25rem; }
     .msg.ok  { color: var(--success); }
     .msg.err { color: var(--danger); }
 
-    /* POSTS */
+    /*Post*/
     .post-card { display: flex; flex-direction: column; gap: 0.45rem; }
     .post-meta { display: flex; justify-content: space-between; align-items: center; }
     .post-body { font-size: 0.9rem; line-height: 1.55; }
     .post-likes { font-size: 0.75rem; color: var(--muted); }
 
-    /* EVENTS */
+    /*Events*/
     .event-block { margin-bottom: 0.7rem; }
     .event-name  { font-size: 0.85rem; font-weight: 600; color: var(--accent); margin-bottom: 0.4rem; }
     .tag-list    { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 
-    /* MOBILE */
+    /*Mobile*/
     @media (max-width: 640px) {
       body { flex-direction: column; }
       #sidebar {
@@ -229,7 +229,7 @@
 </head>
 <body>
 
-<!--SIDEBAR -->
+<!--Sidebar-->
 <aside id="sidebar">
   <div class="logo">
     <span class="logo-mark">◈</span>
@@ -245,10 +245,10 @@
   </nav>
 </aside>
 
-<!-- MAIN -->
+<!--Main-->
 <main id="main">
 
-  <!-- CHECK-IN -->
+  <!--Check-in-->
   <section class="page active" id="page-checkins">
     <h1 class="page-title">Check-in</h1>
     <p class="page-sub">Log a member arrival.</p>
@@ -264,7 +264,7 @@
     <div class="list" id="ci-list"><p class="empty">Loading…</p></div>
   </section>
 
-  <!-- POSTS -->
+  <!--Posts-->
   <section class="page" id="page-posts">
     <h1 class="page-title">Posts</h1>
     <p class="page-sub">Share updates with the community.</p>
@@ -284,7 +284,7 @@
     <div class="list" id="po-list"><p class="empty">Loading…</p></div>
   </section>
 
-  <!-- DAYCARE -->
+  <!--Daycare-->
   <section class="page" id="page-daycare">
     <h1 class="page-title">Daycare Bookings</h1>
     <p class="page-sub">Book a spot for your child.</p>
@@ -338,7 +338,7 @@
     <div class="list" id="dc-list"><p class="empty">Loading…</p></div>
   </section>
 
-  <!-- RENTALS -->
+  <!--Rentals-->
   <section class="page" id="page-rentals">
     <h1 class="page-title">Rentals</h1>
     <p class="page-sub">Request equipment from the community.</p>
@@ -360,7 +360,7 @@
     <div class="list" id="re-list"><p class="empty">Loading…</p></div>
   </section>
 
-  <!-- EVENTS  -->
+  <!--Events-->
   <section class="page" id="page-events">
     <h1 class="page-title">Events &amp; RSVPs</h1>
     <p class="page-sub">Sign up for community events.</p>
@@ -382,7 +382,7 @@
     <div class="list" id="ev-list"><p class="empty">Loading…</p></div>
   </section>
 
-  <!-- MEMBERS -->
+  <!--Members-->
   <section class="page" id="page-members">
     <h1 class="page-title">Members</h1>
     <p class="page-sub">The central member registry. All other records link here.</p>
@@ -411,9 +411,7 @@
 </main>
 
 <script>
-  /* 
-     CONFIG — replace these two values with yours
-   */
+  
   const SUPABASE_URL  = 'https://gqjptldrbtxstwkxdojd.supabase.co'
   const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxanB0bGRyYnR4c3R3a3hkb2pkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwNjc1NjUsImV4cCI6MjA5MjY0MzU2NX0.4MEH_uVaOI_4RAym1RBT9QU_InQQzU7KYNJNwh6doqU'
 
@@ -421,9 +419,8 @@
   const { createClient } = supabase
   const db = createClient(SUPABASE_URL, SUPABASE_ANON)
 
-  /* 
-     NAVIGATION
-  */
+  /* Navigation*/
+
   function showPage(name) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))
     document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'))
@@ -431,9 +428,6 @@
     document.getElementById('nav-' + name).classList.add('active')
   }
 
-  /* 
-     HELPERS
-  */
   function setMsg(id, text, ok) {
     const el = document.getElementById(id)
     el.textContent = text
@@ -456,9 +450,7 @@
     return new Date(iso).toLocaleString()
   }
 
-  /* 
-     LOAD HELPERS (shared data)
- */
+  
   let members = [], events = [], items = []
 
   async function loadMembers() {
@@ -494,9 +486,8 @@
     document.getElementById('dc-child-new').style.display      = checked ? 'none'  : 'flex'
   }
 
-  /*
-     CHECK-IN
- */
+  /*Check-ins*/
+
   async function loadCheckins() {
     const { data, error } = await db.from('v_checkins').select('*').limit(50)
     const list = document.getElementById('ci-list')
@@ -519,9 +510,8 @@
     loadCheckins()
   }
 
-  /* 
-     POSTS
-  */
+  /*Posts*/
+
   async function loadPosts() {
     const { data, error } = await db.from('v_posts').select('*').limit(50)
     const list = document.getElementById('po-list')
@@ -549,9 +539,8 @@
     loadPosts()
   }
 
-  /*
-     DAYCARE
- */
+  /*Daycare*/
+
   async function loadDaycare() {
     const { data, error } = await db.from('v_daycare_bookings').select('*').limit(50)
     const list = document.getElementById('dc-list')
@@ -609,9 +598,8 @@
     loadDaycare()
   }
 
-  /*
-     RENTALS
-  */
+  /*Rentals*/
+
   async function loadRentals() {
     const { data, error } = await db.from('v_rentals').select('*').limit(50)
     const list = document.getElementById('re-list')
@@ -639,9 +627,8 @@
     loadRentals()
   }
 
-  /* 
-     EVENTS / RSVPs
-  */
+  /*Events/rsvps*/
+
   async function loadRsvps() {
     const { data, error } = await db.from('v_rsvps').select('*').limit(50)
     const list = document.getElementById('ev-list')
@@ -676,9 +663,8 @@
     loadRsvps()
   }
 
-  /*
-     MEMBERS
-  */
+  /*Members*/
+
   function renderMembers() {
     const list = document.getElementById('me-list')
     if (!members.length) { list.innerHTML = '<p class="empty">No members yet.</p>'; return }
@@ -710,9 +696,8 @@
     loadMembers()
   }
 
-  /*
-     REALTIME — live updates for all tables
-  */
+  /*Realtime*/
+
   db.channel('all-changes')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'checkins' },       () => loadCheckins())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' },          () => loadPosts())
@@ -722,9 +707,6 @@
     .on('postgres_changes', { event: '*', schema: 'public', table: 'members' },        () => loadMembers())
     .subscribe()
 
-  /* 
-     BOOT — load everything on page start
- */
   ;(async () => {
     await Promise.all([loadMembers(), loadEvents(), loadItems()])
     await Promise.all([loadCheckins(), loadPosts(), loadDaycare(), loadRentals(), loadRsvps()])
